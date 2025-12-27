@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WSE Hackathon - Question 2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+        }
+
+        .panel h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .api-section {
+            background: #343a40;
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .api-section h3 {
+            color: #17a2b8;
+            margin-bottom: 20px;
+        }
+
+        .endpoint {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .endpoint-method {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .endpoint-method.post { background: #ffc107; color: #212529; }
+        .endpoint-method.put { background: #fd7e14; }
+        .endpoint-method.delete { background: #dc3545; }
+
+        .log-area {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            height: 200px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #495057;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #17a2b8;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .data-table th {
+            background: #3498db;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WSE Hackathon - Backend System</h1>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-value" id="serverStatus">ONLINE</div>
+                <div>Server Status</div>
+            </div>
+            <div class="status-item">
+                <div class="status-value" id="requestCount">0</div>
+                <div>API Requests</div>
+            </div>
+            <div class="status-item">
+                <div class="status-value" id="responseTime">0ms</div>
+                <div>Avg Response Time</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="panel">
+                <h3>Database Operations</h3>
+                <div class="form-group">
+                    <label for="tableName">Table Name:</label>
+                    <select id="tableName">
+                        <option value="users">users</option>
+                        <option value="posts">posts</option>
+                        <option value="comments">comments</option>
+                        <option value="albums">albums</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="recordId">Record ID:</label>
+                    <input type="number" id="recordId" placeholder="Enter ID" min="1" max="100">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="createRecord()">Create</button>
+                    <button class="btn btn-info" onclick="readRecord()">Read</button>
+                    <button class="btn btn-warning" onclick="updateRecord()">Update</button>
+                    <button class="btn btn-danger" onclick="deleteRecord()">Delete</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Data Processing</h3>
+                <div class="form-group">
+                    <label for="processData">Input Data:</label>
+                    <textarea id="processData" rows="4" placeholder="Enter JSON data to process..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="processingType">Processing Type:</label>
+                    <select id="processingType">
+                        <option value="validate">Validate</option>
+                        <option value="transform">Transform</option>
+                        <option value="filter">Filter</option>
+                        <option value="aggregate">Aggregate</option>
+                    </select>
+                </div>
+                <div class="button-group">
+                    <button class="btn" onclick="processDataFunction()">Process Data</button>
+                    <button class="btn btn-info" onclick="validateJSON()">Validate JSON</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="api-section">
+            <h3>API Endpoints Simulation</h3>
+            <div class="endpoint">
+                <span class="endpoint-method">GET</span>
+                <strong>/api/data</strong> - Retrieve all data
+            </div>
+            <div class="endpoint">
+                <span class="endpoint-method post">POST</span>
+                <strong>/api/data</strong> - Create new record
+            </div>
+            <div class="endpoint">
+                <span class="endpoint-method put">PUT</span>
+                <strong>/api/data/:id</strong> - Update existing record
+            </div>
+            <div class="endpoint">
+                <span class="endpoint-method delete">DELETE</span>
+                <strong>/api/data/:id</strong> - Delete record
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-success" onclick="testAPI('GET')">Test GET</button>
+                <button class="btn btn-warning" onclick="testAPI('POST')">Test POST</button>
+                <button class="btn btn-info" onclick="testAPI('PUT')">Test PUT</button>
+                <button class="btn btn-danger" onclick="testAPI('DELETE')">Test DELETE</button>
+            </div>
+        </div>
+
+        <div class="log-area" id="logArea">
+            <div>System initialized... Ready for operations</div>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Method</th>
+                    <th>Endpoint</th>
+                    <th>Status</th>
+                    <th>Response Time</th>
+                </tr>
+            </thead>
+            <tbody id="requestLog">
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #999;">No requests yet</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Application state
+        let appState = {
+            requestCount: 0,
+            totalResponseTime: 0,
+            requestLog: [],
+            serverOnline: true
+        };
+
+        // Mock database
+        let mockDatabase = {
+            users: [
+                { id: 1, name: 'John Doe', email: 'john@example.com' },
+                { id: 2, name: 'Jane Smith', email: 'jane@example.com' }
+            ],
+            posts: [
+                { id: 1, title: 'First Post', content: 'Hello World', userId: 1 },
+                { id: 2, title: 'Second Post', content: 'Another post', userId: 2 }
+            ],
+            comments: [
+                { id: 1, postId: 1, comment: 'Great post!', userId: 2 }
+            ],
+            albums: [
+                { id: 1, title: 'My Photos', userId: 1 }
+            ]
+        };
+
+        // Logging function
+        function log(message, type = 'info') {
+            const logArea = document.getElementById('logArea');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `[${timestamp}] ${type.toUpperCase()}: ${message}`;
+            logArea.appendChild(logEntry);
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        // Update request log table
+        function updateRequestLog(method, endpoint, status, responseTime) {
+            const logTable = document.getElementById('requestLog');
+            const row = logTable.insertRow(0);
+            
+            if (logTable.rows.length === 1 && logTable.rows[0].cells[0].colSpan === 5) {
+                logTable.deleteRow(0);
+                const newRow = logTable.insertRow(0);
+                row = newRow;
+            }
+            
+            row.innerHTML = `
+                <td>${new Date().toLocaleTimeString()}</td>
+                <td><span class="endpoint-method ${method.toLowerCase()}">${method}</span></td>
+                <td>${endpoint}</td>
+                <td>${status}</td>
+                <td>${responseTime}ms</td>
+            `;
+        }
+
+        // Update statistics
+        function updateStats(responseTime) {
+            appState.requestCount++;
+            appState.totalResponseTime += responseTime;
+            
+            document.getElementById('requestCount').textContent = appState.requestCount;
+            document.getElementById('responseTime').textContent = 
+                Math.round(appState.totalResponseTime / appState.requestCount) + 'ms';
+        }
+
+        // Simulate API delay
+        function simulateAPIDelay() {
+            return new Promise(resolve => {
+                const delay = Math.random() * 500 + 100; // 100-600ms
+                setTimeout(() => resolve(delay), delay);
+            });
+        }
+
+        // Database operations
+        async function createRecord() {
+            const tableName = document.getElementById('tableName').value;
+            const responseTime = await simulateAPIDelay();
+            
+            try {
+                const newRecord = {
+                    id: mockDatabase[tableName].length + 1,
+                    name: 'New Record',
+                    createdAt: new Date().toISOString()
+                };
+                
+                mockDatabase[tableName].push(newRecord);
+                
+                log(`Created new record in ${tableName}: ${JSON.stringify(newRecord)}`);
+                updateRequestLog('POST', `/api/${tableName}`, '201 Created', responseTime);
+                updateStats(responseTime);
+            } catch (error) {
+                log(`Error creating record: ${error.message}`, 'error');
+                updateRequestLog('POST', `/api/${tableName}`, '500 Error', responseTime);
+            }
+        }
+
+        async function readRecord() {
+            const tableName = document.getElementById('tableName').value;
+            const recordId = document.getElementById('recordId').value;
+            const responseTime = await simulateAPIDelay();
+            
+            try {
+                let result;
+                if (recordId) {
+                    result = mockDatabase[tableName].find(item => item.id == recordId);
+                    if (!result) throw new Error('Record not found');
+                } else {
+                    result = mockDatabase[tableName];
+                }
+                
+                log(`Retrieved from ${tableName}: ${JSON.stringify(result, null, 2)}`);
+                updateRequestLog('GET', `/api/${tableName}${recordId ? '/' + recordId : ''}`, '200 OK', responseTime);
+                updateStats(responseTime);
+            } catch (error) {
+                log(`Error reading record: ${error.message}`, 'error');
+                updateRequestLog('GET', `/api/${tableName}`, '404 Not Found', responseTime);
+            }
+        }
+
+        async function updateRecord() {
+            const tableName = document.getElementById('tableName').value;
+            const recordId = document.getElementById('recordId').value;
+            const responseTime = await simulateAPIDelay();
+            
+            if (!recordId) {
+                log('Record ID is required for update operation', 'error');
+                return;
+            }
+            
+            try {
+                const recordIndex = mockDatabase[tableName].findIndex(item => item.id == recordId);
+                if (recordIndex === -1) throw new Error('Record not found');
+                
+                mockDatabase[tableName][recordIndex] = {
+                    ...mockDatabase[tableName][recordIndex],
+                    updatedAt: new Date().toISOString(),
+                    status: 'updated'
+                };
+                
+                log(`Updated record ${recordId} in ${tableName}`);
+                updateRequestLog('PUT', `/api/${tableName}/${recordId}`, '200 OK', responseTime);
+                updateStats(responseTime);
+            } catch (error) {
+                log(`Error updating record: ${error.message}`, 'error');
+                updateRequestLog('PUT', `/api/${tableName}/${recordId}`, '404

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>South Movies Recommendation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .user-panel, .recommendations-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .panel-content {
+            padding: 25px;
+        }
+
+        .user-selector {
+            margin-bottom: 25px;
+        }
+
+        .user-selector select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .user-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .user-ratings {
+            margin-bottom: 25px;
+        }
+
+        .rating-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+        }
+
+        .movie-title {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 2px;
+        }
+
+        .star {
+            color: #ffc107;
+            font-size: 1.1rem;
+        }
+
+        .star.empty {
+            color: #e9ecef;
+        }
+
+        .recommend-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .recommend-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .recommend-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .movie-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .movie-poster {
+            height: 200px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            position: relative;
+        }
+
+        .movie-info {
+            padding: 20px;
+        }
+
+        .movie-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            line-height: 1.3;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .genre {
+            background: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .predicted-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+            color: #28a745;
+        }
+
+        .algorithm-info {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 50px;
+            color: #6c757d;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .similarity-matrix {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .similarity-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .similarity-table th,
+        .similarity-table td {
+            padding: 8px 12px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .similarity-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .high-similarity {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .medium-similarity {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .low-similarity {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .recommendations-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 South Movies Recommender</h1>
+            <p>Collaborative Filtering Based Recommendation System</p>
+        </div>
+
+        <div class="main-content">
+            <div class="user-panel">
+                <div class="panel-header">
+                    👤 User Selection & Ratings
+                </div>
+                <div class="panel-content">
+                    <div class="user-selector">
+                        <label for="userSelect" style="display: block; margin-bottom: 8px; font-weight: 600;">Select User:</label>
+                        <select id="userSelect" onchange="loadUserRatings()">
+                            <option value="">Choose a user...</option>
+                            <option value="user1">Rajesh Kumar (Tamil Movie Fan)</option>
+                            <option value="user2">Priya Sharma (Telugu Cinema Lover)</option>
+                            <option value="user3">Arjun Reddy (Action Movie Buff)</option>
+                            <option value="user4">Meera Nair (Drama Enthusiast)</option>
+                            <option value="user5">Vikram Singh (Comedy Fan)</option>
+                        </select>
+                    </div>
+
+                    <div class="user-ratings" id="userRatings">
+                        <p style="text-align: center; color: #6c757d; padding: 20px;">Select a user to view their rating history</p>
+                    </div>
+
+                    <button class="recommend-btn" id="recommendBtn" onclick="generateRecommendations()" disabled>
+                        🎯 Get Recommendations
+                    </button>
+                </div>
+            </div>
+
+            <div class="recommendations-panel">
+                <div class="panel-header">
+                    🌟 Top 10 Recommendations
+                </div>
+                <div class="panel-content">
+                    <div class="loading" id="loadingIndicator">
+                        <div class="spinner"></div>
+                        <div>Analyzing your preferences using collaborative filtering...</div>
+                    </div>
+                    
+                    <div class="recommendations-grid" id="recommendationsGrid">
+                        <p style="text-align: center; color: #6c757d; padding: 50px;">
+                            Select a user and click "Get Recommendations" to see personalized movie suggestions!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="algorithm-info">
+            <div class="panel-header">
+                🧠 Collaborative Filtering Algorithm
+            </div>
+            <div class="panel-content">
+                <h3 style="margin-bottom: 15px;">How It Works:</h3>
+                <p style="margin-bottom: 15px; line-height: 1.6;">
+                    Our recommendation system uses <strong>User-Based Collaborative Filtering</strong> to suggest movies. 
+                    The algorithm finds users with similar movie preferences and recommends movies that similar users liked.
+                </p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                        <h4 style="color: #2c3e50; margin-bottom: 10px;">1. User Similarity</h4>
+                        <p style="font-size: 0.9rem;">Calculate similarity between users based on their rating patterns using cosine similarity.</p>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                        <h4 style="color: #2c3e50; margin-bottom: 10px;">2. Neighbor Selection</h4>
+                        <p style="font-size: 0.9rem;">Identify the most similar users (neighbors) who have rated movies.</p>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                        <h4 style="color: #2c3e50; margin-bottom: 10px;">3. Prediction</h4>
+                        <p style="font-size: 0.9rem;">Predict ratings for unwatched movies based on similar users' ratings.</p>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                        <h4 style="color: #2c3e50; margin-bottom: 10px;">4. Recommendation</h4>
+                        <p style="font-size: 0.9rem;">Recommend top-rated movies the user hasn't watched yet.</p>
+                    </div>
+                </div>
+
+                <div class="similarity-matrix" id="similarityMatrix" style="display: none;">
+                    <h4 style="margin: 20px 0 10px 0;">User Similarity Matrix:</h4>
+                    <div id="similarityTable"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample South Movies Dataset
+        const southMoviesData = {
+            movies: {
+                1: { title: "Baahubali 2: The Conclusion", genre: "Action/Drama", language: "Telugu" },
+                2: { title: "K.G.F: Chapter 2", genre: "Action", language: "Kannada" },
+                3: { title: "RRR", genre: "Action/Drama", language: "Telugu" },
+                4: { title: "Pushpa: The Rise", genre: "Action", language: "Telugu" },
+                5: { title: "Master", genre: "Action/Thriller", language: "Tamil" },
+                6: { title: "Vikram", genre: "Action/Thriller", language: "Tamil" },
+                7: { title: "Kantara", genre: "Drama/Thriller", language: "Kannada" },
+                8: { title: "Jersey", genre: "Drama/Sports", language: "Telugu" },
+                9: { title: "Arjun Reddy", genre: "Drama/Romance", language: "Telugu" },
+                10: { title: "96", genre: "Romance/Drama", language: "Tamil" },
+                11: { title: "Kumbakonam Gopals", genre: "Comedy", language: "Tamil" },
+                12: { title: "F2: Fun and Frustration", genre: "Comedy", language: "Telugu" },
+                13: { title: "Premam", genre: "Romance", language: "Malayalam" },
+                14: { title: "Lucifer", genre: "Thriller", language: "Malayalam" },
+                15: { title: "2018", genre: "Drama", language: "Malayalam" },
+                16: { title: "Drishyam", genre: "Thriller", language: "Malayalam" },
+                17: { title: "Charlie", genre: "Romance/Drama", language: "Malayalam" },
+                18: { title: "Rangasthalam", genre: "Drama", language: "Telugu" },
+                19: { title: "Super Deluxe", genre: "Drama/Thriller", language: "Tamil" },
+                20: { title: "Asuran", genre: "Action/Drama", language: "Tamil" }
+            },
+            
+            userRatings: {
+                user1: { // Tamil Movie Fan
+                    1: 5, 3: 4, 5: 5, 6: 5, 10: 5, 11: 4, 19: 5, 20: 5, 2: 3, 4: 3
+                },
+                user2: { // Telugu Cinema Lover
+                    1: 5, 3: 5, 4: 5, 8: 5, 9: 4, 12: 4, 18: 5, 5: 3, 6: 3, 2: 4
+                },
+                user3: { // Action Movie Buff
+                    1: 5, 2: 5, 3: 5, 4: 5, 5: 4, 6: 4, 14: 4, 20: 4, 10: 2, 13: 2
+                },
+                user4: { // Drama Enthusiast
+                    8: 5, 9: 5, 10: 5, 15: 5, 16: 5, 17: 4, 18: 5, 19: 4, 1: 3, 2: 2
+                },
+                user5: { // Comedy Fan
+                    11: 5, 12: 5, 13: 4, 17: 4, 10: 3, 5: 3, 6: 3, 1: 3, 2: 3, 3: 3
+                }
+            }
+        };
+
+        function loadUserRatings() {
+            const userSelect = document.getElementById('userSelect');
+            const userRatings = document.getElementById('userRatings');
+            const recommendBtn = document.getElementById('recommendBtn');
+            
+            const selectedUser = userSelect.value;
+            
+            if (!selectedUser) {
+                userRatings.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 20px;">Select a user to view their rating history</p>';
+                recommendBtn.disabled = true;
+                return;
+            }
+            
+            const ratings = southMoviesData.userRatings[selectedUser];
+            let ratingsHTML = '<h4 style="margin-bottom: 15px;">User Rating History:</h4>';
+            
+            Object.entries(ratings).forEach(([movieId, rating]) => {
+                const movie = southMoviesData.movies[movieId];
+                ratingsHTML += `
+                    <div class="rating-item">
+                        <div>
+                            <div class="movie-title">${movie.title}</div>
+                            <small style="color: #6c757d;">${movie.genre} • ${movie.language}</small>
+                        </div>
+                        <div class="rating-stars">
+                            ${generateStars(rating)}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            userRatings.innerHTML = ratingsHTML;
+            recommendBtn.disabled = false;
+        }
+
+        function generateStars(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += `<span class="star ${i <= rating ? '' : 'empty'}">★</span>`;
+            }
+            return stars;
+        }
+
+        function calculateCosineSimilarity(user1Ratings, user2Ratings) {
+            const commonMovies = Object.keys(user1Ratings).filter(movie => 
+                user2Ratings.hasOwnProperty(movie)
+            );
+            
+            if (commonMovies.length === 0) return 0;
+            
+            let dotProduct = 0;
+            let norm1 = 0;
+            let norm2 = 0;
+            
+            commonMovies.forEach(movie => {
+                const rating1 = user1Ratings[movie];
+                const rating2 = user2Ratings[movie];
+                
+                dotProduct += rating1 * rating2;
+                norm1 += rating1 * rating1;
+                norm2 += rating2 * rating2;
+            });
+            
+            if (norm1 === 0 || norm2 === 0) return 0;
+            
+            return dotProduct / (Math.sqrt(norm1) * Math.sqrt(norm2));
+        }
+
+        function predictRating(targetUser, movieId, userRatings) {
+            const targetRatings = userRatings[targetUser];
+            let weightedSum = 0;
+            let similaritySum = 0;
+            
+            Object.keys(userRatings).forEach(otherUser => {
+                if (otherUser !== targetUser && userRatings[otherUser][movieId]) {
+                    const similarity = calculateCosineSimilarity(targetRatings, userRatings[otherUser]);
+                    if (similarity > 0) {
+                        weightedSum += similarity * userRatings[otherUser][movieId];
+                        similaritySum += similarity;
+                    }
+                }
+            });
+            
+            return similaritySum > 0 ? weightedSum / similaritySum : 3; // Default to 3 if no similar users
+        }
+
+        function generateSimilarityMatrix(selectedUser) {
+            const users = Object.keys(southMoviesData.userRatings);
+            const similarities = {};
+            
+            users.forEach(user1 => {
+                similarities[user1] = {};
+                users.forEach(user2 => {
+                    if (user1 === user2) {
+                        similarities[user1][user2] = 1.0;
+                    } else {
+                        similarities[user1][user2] = calculateCosineSimilarity(
+                            southMoviesData.userRatings[user1],
+                            southMoviesData.userRatings[user2]
+                        );
+                    }
+                });
+            });
+            
+            // Display similarity matrix
+            let tableHTML = '<table class="similarity-table"><thead><tr><th>User</th>';
+            users.forEach(user => {
+                const userName = document.getElementById('userSelect').querySelector(`option[value="${user}"]`).textContent.split(' (')[0];
+                tableHTML += `<th>${userName}</th>`;
+            });
+            tableHTML += '</tr></thead><tbody>';
+            
+            users.forEach(user1 => {
+                const userName1 = document.getElementById('userSelect').querySelector(`option[value="${user1}"]`).textContent.split(' (')[0];
+                tableHTML += `<tr><th>${userName1}</th>`;
+                users.forEach(user2 => {
+                    const similarity = similarities[user1][user2];
+                    let cssClass = '';
+                    if (similarity > 0.7) cssClass = 'high-similarity';
+                    else if (similarity > 0.3) cssClass = 'medium-similarity';
+                    else cssClass = 'low-similarity';
+                    
+                    tableHTML += `<td class="${cssClass}">${similarity.toFixed(3)}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+            tableHTML += '</tbody></table>';
+            
+            document.getElementById('similarityTable').innerHTML = tableHTML;
+            document.getElementById('similarityMatrix').style.display = 'block';
+        }
+
+        async function generateRecommendations() {
+            const selectedUser = document.getElementById('userSelect').value;
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const recommendationsGrid = document.getElementById('recommendationsGrid');
+            const recommendBtn = document.getElementById('recommendBtn');
+            
+            // Show loading
+            loadingIndicator.classList.add('show');
+            recommendationsGrid.innerHTML = '';
+            recommendBtn.disabled = true;
+            
+            try {
+                // Simulate processing time
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                const userRatings = southMoviesData.userRatings[selectedUser];
+                const recommendations = [];
+                
+                // Find movies the user hasn't rated
+                Object.keys(southMoviesData.movies).forEach(movieId => {
+                    if (!userRatings[movieId]) {
+                        const predictedRating = predictRating(selectedUser, movieId, southMoviesData.userRatings);
+                        recommendations.push({
+                            movieId: parseInt(movieId),
+                            movie: southMoviesData.movies[movieId],
+                            predictedRating: predictedRating
+                        });
+                    }
+                });
+                
+                // Sort by predicted rating and take top 10
+                recommendations.sort((a, b) => b.predictedRating - a.predictedRating);
+                const top10 = recommendations.slice(0, 10);
+                
+                // Generate similarity matrix
+                generateSimilarityMatrix(selectedUser);
+                
+                // Display recommendations
+                loadingIndicator.classList.remove('show');
+                
+                let recommendationsHTML = '';
+                top10.forEach((rec, index) => {
+                    const posterEmoji = getPosterEmoji(rec.movie.genre);
+                    recommendationsHTML += `
+                        <div class="movie-card" style="animation: fadeInUp 0.6s ease ${index * 0.1}s both;">
+                            <div class="movie-poster">
+                                ${posterEmoji}
+                                <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 5px 10px; border-radius: 15px; font-size: 0.8rem;">
+                                    #${index + 1}
+                                </div>
+                            </div>
+                            <div class="movie-info">
+                                <h3>${rec.movie.title}</h3>
+                                <div class="movie-meta">
+                                    <span class="genre">${rec.movie.genre}</span>
+                                    <div class="predicted-rating">
+                                        ⭐ ${rec.predictedRating.toFixed(1)}
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #6c757d;">
+                                    ${rec.movie.language} • Predicted for you
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                recommendationsGrid.innerHTML = recommendationsHTML;
+                
+            } catch (error) {
+                loadingIndicator.classList.remove('show');
+                recommendationsGrid.innerHTML = `
+                    <div style="text-align: center; color: #dc3545; padding: 50px;">
+                        <h3>❌ Error</h3>
+                        <p>Sorry, there was an error generating recommendations. Please try again.</p>
+                    </div>
+                `;
+            } finally {
+                recommendBtn.disabled = false;
+            }
+        }
+
+        function getPosterEmoji(genre) {
+            if (genre.includes('Action')) return '💥';
+            if (genre.includes('Drama')) return '🎭';
+            if (genre.includes('Romance')) return '💕';
+            if (genre.includes('Comedy')) return '😄';
+            if (genre.includes('Thriller')) return '😱';
+            if (genre.includes('Sports')) return '⚽';
+            return '🎬';
+        }
+
+        // CSS animation for cards
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

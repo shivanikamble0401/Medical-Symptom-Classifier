@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Explanation Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .input-section, .output-section {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .output-section {
+            background: white;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .language-selector {
+            margin-bottom: 20px;
+        }
+
+        .language-selector select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .language-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .code-input {
+            flex: 1;
+            background: #2d3748;
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .code-input textarea {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #e2e8f0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+        }
+
+        .code-input textarea::placeholder {
+            color: #718096;
+        }
+
+        .explanation-output {
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px dashed #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .explanation-output.has-content {
+            border-style: solid;
+            border-color: #28a745;
+        }
+
+        .explanation-text {
+            color: #495057;
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        .explanation-text h3 {
+            color: #2c3e50;
+            margin: 20px 0 10px 0;
+            font-size: 1.1rem;
+        }
+
+        .explanation-text ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .explanation-text li {
+            margin: 5px 0;
+        }
+
+        .explain-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .explain-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .explain-btn:active {
+            transform: translateY(0);
+        }
+
+        .explain-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .placeholder-text {
+            color: #6c757d;
+            font-style: italic;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .example-codes {
+            margin-top: 20px;
+        }
+
+        .example-btn {
+            background: #e9ecef;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .example-btn:hover {
+            background: #dee2e6;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-section {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Code Explanation Tool</h1>
+            <p>Understand any code snippet with AI-powered explanations</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <div class="section-title">
+                    📝 Code Input
+                </div>
+                
+                <div class="language-selector">
+                    <select id="languageSelect">
+                        <option value="auto">Auto-detect Language</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="cpp">C++</option>
+                        <option value="csharp">C#</option>
+                        <option value="php">PHP</option>
+                        <option value="ruby">Ruby</option>
+                        <option value="go">Go</option>
+                        <option value="rust">Rust</option>
+                        <option value="swift">Swift</option>
+                        <option value="html">HTML</option>
+                        <option value="css">CSS</option>
+                        <option value="sql">SQL</option>
+                    </select>
+                </div>
+                
+                <div class="code-input">
+                    <textarea id="codeInput" placeholder="Paste your code here...
+
+Example:
+function factorial(n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}"></textarea>
+                </div>
+                
+                <div class="example-codes">
+                    <div style="margin-bottom: 10px; font-weight: 600; color: #495057;">Quick Examples:</div>
+                    <button class="example-btn" onclick="loadExample('factorial')">Factorial</button>
+                    <button class="example-btn" onclick="loadExample('sorting')">Bubble Sort</button>
+                    <button class="example-btn" onclick="loadExample('class')">Python Class</button>
+                    <button class="example-btn" onclick="loadExample('async')">Async/Await</button>
+                </div>
+                
+                <button class="explain-btn" id="explainBtn" onclick="explainCode()">
+                    🧠 Explain Code
+                </button>
+            </div>
+            
+            <div class="output-section">
+                <div class="section-title">
+                    💡 AI Explanation
+                </div>
+                
+                <div class="explanation-output" id="explanationOutput">
+                    <div class="placeholder-text">
+                        Enter your code on the left and click "Explain Code" to get a detailed explanation!
+                    </div>
+                </div>
+                
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <div>Analyzing your code...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const examples = {
+            factorial: `function factorial(n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}
+
+console.log(factorial(5)); // Output: 120`,
+            
+            sorting: `def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+    return arr
+
+numbers = [64, 34, 25, 12, 22, 11, 90]
+sorted_numbers = bubble_sort(numbers)
+print(sorted_numbers)`,
+            
+            class: `class Car:
+    def __init__(self, make, model, year):
+        self.make = make
+        self.model = model
+        self.year = year
+        self.odometer = 0
+    
+    def get_description(self):
+        return f"{self.year} {self.make} {self.model}"
+    
+    def read_odometer(self):
+        return f"This car has {self.odometer} miles on it."
+    
+    def update_odometer(self, mileage):
+        if mileage >= self.odometer:
+            self.odometer = mileage
+        else:
+            print("You can't roll back an odometer!")`,
+            
+            async: `async function fetchUserData(userId) {
+    try {
+        const response = await fetch(\`/api/users/\${userId}\`);
+        
+        if (!response.ok) {
+            throw new Error('Failed to fetch user data');
+        }
+        
+        const userData = await response.json();
+        return userData;
+    } catch (error) {
+        console.error('Error fetching user:', error);
+        throw error;
+    }
+}
+
+// Usage
+fetchUserData(123)
+    .then(user => console.log(user))
+    .catch(err => console.error(err));`
+        };
+
+        function loadExample(type) {
+            document.getElementById('codeInput').value = examples[type];
+            
+            // Auto-select appropriate language
+            const languageSelect = document.getElementById('languageSelect');
+            if (type === 'factorial' || type === 'async') {
+                languageSelect.value = 'javascript';
+            } else if (type === 'sorting' || type === 'class') {
+                languageSelect.value = 'python';
+            }
+        }
+
+        function detectLanguage(code) {
+            // Simple language detection based on common patterns
+            if (code.includes('def ') || code.includes('import ') || code.includes('print(')) {
+                return 'Python';
+            } else if (code.includes('function ') || code.includes('const ') || code.includes('console.log')) {
+                return 'JavaScript';
+            } else if (code.includes('public class ') || code.includes('System.out.')) {
+                return 'Java';
+            } else if (code.includes('#include') || code.includes('std::')) {
+                return 'C++';
+            } else if (code.includes('<?php') || code.includes('echo ')) {
+                return 'PHP';
+            }
+            return 'Unknown';
+        }
+
+        function analyzeCode(code, language) {
+            // Simulate AI analysis with detailed explanations
+            const detectedLang = language === 'auto' ? detectLanguage(code) : language;
+            
+            let explanation = `<h3>🔍 Code Analysis</h3>`;
+            explanation += `<p><strong>Language:</strong> ${detectedLang}</p>`;
+            
+            // Count lines and complexity
+            const lines = code.split('\n').filter(line => line.trim().length > 0);
+            explanation += `<p><strong>Lines of Code:</strong> ${lines.length}</p>`;
+            
+            explanation += `<h3>📖 What This Code Does</h3>`;
+            
+            if (code.includes('function') || code.includes('def ')) {
+                explanation += `<p>This code defines a function that performs a specific operation. Let me break it down:</p>`;
+                
+                if (code.includes('factorial')) {
+                    explanation += `<ul>
+                        <li><strong>Function Purpose:</strong> Calculates the factorial of a number</li>
+                        <li><strong>Algorithm:</strong> Uses recursion (function calls itself)</li>
+                        <li><strong>Base Case:</strong> Returns 1 when n is 0 or 1</li>
+                        <li><strong>Recursive Case:</strong> Multiplies n by factorial of (n-1)</li>
+                        <li><strong>Example:</strong> factorial(5) = 5 × 4 × 3 × 2 × 1 = 120</li>
+                    </ul>`;
+                } else if (code.includes('bubble_sort')) {
+                    explanation += `<ul>
+                        <li><strong>Algorithm:</strong> Bubble Sort - a simple sorting algorithm</li>
+                        <li><strong>How it works:</strong> Repeatedly compares adjacent elements and swaps them if they're in wrong order</li>
+                        <li><strong>Time Complexity:</strong> O(n²) - not efficient for large datasets</li>
+                        <li><strong>Space Complexity:</strong> O(1) - sorts in-place</li>
+                        <li><strong>Best for:</strong> Educational purposes and small datasets</li>
+                    </ul>`;
+                } else if (code.includes('async') && code.includes('await')) {
+                    explanation += `<ul>
+                        <li><strong>Pattern:</strong> Asynchronous function using async/await</li>
+                        <li><strong>Purpose:</strong> Fetches user data from an API without blocking the main thread</li>
+                        <li><strong>Error Handling:</strong> Uses try/catch to handle potential errors</li>
+                        <li><strong>HTTP Request:</strong> Makes a GET request to fetch user information</li>
+                        <li><strong>Modern JavaScript:</strong> Uses template literals and arrow functions</li>
+                    </ul>`;
+                }
+            } else if (code.includes('class ')) {
+                explanation += `<ul>
+                    <li><strong>Object-Oriented Programming:</strong> Defines a class (blueprint for objects)</li>
+                    <li><strong>Constructor:</strong> __init__ method initializes new instances</li>
+                    <li><strong>Attributes:</strong> Properties that store object data</li>
+                    <li><strong>Methods:</strong> Functions that define object behavior</li>
+                    <li><strong>Encapsulation:</strong> Bundles data and methods together</li>
+                </ul>`;
+            }
+            
+            explanation += `<h3>🔧 Key Programming Concepts</h3>`;
+            
+            const concepts = [];
+            if (code.includes('if ') || code.includes('else')) concepts.push('Conditional Logic');
+            if (code.includes('for ') || code.includes('while ')) concepts.push('Loops');
+            if (code.includes('function ') || code.includes('def ')) concepts.push('Functions');
+            if (code.includes('class ')) concepts.push('Object-Oriented Programming');
+            if (code.includes('try') && code.includes('catch')) concepts.push('Error Handling');
+            if (code.includes('async') || code.includes('await')) concepts.push('Asynchronous Programming');
+            if (code.includes('return ')) concepts.push('Return Values');
+            
+            if (concepts.length > 0) {
+                explanation += `<ul>${concepts.map(concept => `<li>${concept}</li>`).join('')}</ul>`;
+            }
+            
+            explanation += `<h3>💡 Educational Notes</h3>`;
+            explanation += `<p>This code demonstrates fundamental programming principles and would be excellent for:</p>`;
+            explanation += `<ul>
+                <li>Learning ${detectedLang} syntax and structure</li>
+                <li>Understanding algorithmic thinking</li>
+                <li>Practicing problem-solving techniques</li>
+                <li>Building foundation for more complex programs</li>
+            </ul>`;
+            
+            return explanation;
+        }
+
+        async function explainCode() {
+            const codeInput = document.getElementById('codeInput').value.trim();
+            const languageSelect = document.getElementById('languageSelect').value;
+            const explainBtn = document.getElementById('explainBtn');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const explanationOutput = document.getElementById('explanationOutput');
+            
+            if (!codeInput) {
+                alert('Please enter some code to explain!');
+                return;
+            }
+            
+            // Show loading state
+            explainBtn.disabled = true;
+            explainBtn.textContent = 'Analyzing...';
+            loadingIndicator.classList.add('show');
+            explanationOutput.innerHTML = '';
+            
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Generate explanation
+                const explanation = analyzeCode(codeInput, languageSelect);
+                
+                // Display results
+                loadingIndicator.classList.remove('show');
+                explanationOutput.innerHTML = `<div class="explanation-text">${explanation}</div>`;
+                explanationOutput.classList.add('has-content');
+                
+            } catch (error) {
+                loadingIndicator.classList.remove('show');
+                explanationOutput.innerHTML = `
+                    <div class="explanation-text" style="color: #dc3545;">
+                        <h3>❌ Error</h3>
+                        <p>Sorry, there was an error analyzing your code. Please try again.</p>
+                        <p><small>Error: ${error.message}</small></p>
+                    </div>
+                `;
+            } finally {
+                explainBtn.disabled = false;
+                explainBtn.textContent = '🧠 Explain Code';
+            }
+        }
+
+        // Enable Enter key to trigger explanation (Ctrl+Enter)
+        document.getElementById('codeInput').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                explainCode();
+            }
+        });
+    </script>
+</body>
+</html>  
