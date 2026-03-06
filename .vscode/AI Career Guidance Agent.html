@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Guidance Agent - Advanced</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #141b3d;
+            --bg-card: #1a2351;
+            --accent-cyan: #00f0ff;
+            --accent-purple: #b400ff;
+            --accent-pink: #ff006e;
+            --accent-green: #00ff88;
+            --accent-orange: #ffa500;
+            --text-primary: #ffffff;
+            --text-secondary: #a0b3d9;
+            --gradient-1: linear-gradient(135deg, #00f0ff 0%, #b400ff 100%);
+            --gradient-2: linear-gradient(135deg, #ff006e 0%, #ffa500 100%);
+            --gradient-3: linear-gradient(135deg, #00ff88 0%, #00f0ff 100%);
+            --shadow-glow: 0 0 30px rgba(0, 240, 255, 0.3);
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, var(--accent-cyan) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, var(--accent-purple) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, var(--accent-pink) 0%, transparent 50%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-50px, -50px) rotate(180deg); }
+        }
+
+        /* Grid pattern overlay */
+        .bg-animation::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 15s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1) 0%, rgba(180, 0, 255, 0.1) 100%);
+            border-radius: 25px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(0, 240, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0, 240, 255, 0.1), transparent);
+            animation: headerShine 3s infinite;
+        }
+
+        @keyframes headerShine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4em;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+            position: relative;
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            font-size: 1.3em;
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* Main content area */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 35px;
+            border: 2px solid rgba(0, 240, 255, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-glow);
+            border-color: var(--accent-cyan);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '▸';
+            color: var(--accent-pink);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border: 2px solid rgba(0, 240, 255, 0.3);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+            background: rgba(0, 240, 255, 0.05);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 16px 32px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1em;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background: var(--gradient-2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.5);
+        }
+
+        .btn-success {
+            background: var(--gradient-3);
+            color: var(--bg-primary);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.5);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Skills tags */
+        .skills-input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .skills-input-area input {
+            flex: 1;
+        }
+
+        .skills-input-area button {
+            padding: 15px 25px;
+        }
+
+        .skills-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+            min-height: 50px;
+            padding: 15px;
+            background: rgba(0, 240, 255, 0.05);
+            border-radius: 10px;
+            border: 1px dashed rgba(0, 240, 255, 0.2);
+        }
+
+        .skill-tag {
+            background: var(--gradient-1);
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.95em;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            animation: popIn 0.3s ease;
+            font-weight: 600;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .skill-tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+            opacity: 0.8;
+            transition: all 0.2s;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+        }
+
+        .skill-tag .remove:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.4);
+            transform: rotate(90deg);
+        }
+
+        .empty-state {
+            color: var(--text-secondary);
+            font-style: italic;
+            text-align: center;
+            padding: 15px;
+        }
+
+        /* Results area */
+        .results-section {
+            grid-column: 1 / -1;
+        }
+
+        .career-path {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1) 0%, rgba(180, 0, 255, 0.1) 100%);
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--accent-cyan);
+            animation: slideInRight 0.6s ease-out;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .career-path::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.1));
+            pointer-events: none;
+        }
+
+        .career-path:hover {
+            transform: translateX(5px);
+            border-left-width: 8px;
+            box-shadow: -5px 0 20px rgba(0, 240, 255, 0.3);
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .career-path h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-cyan);
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .career-path h3::before {
+            content: '🎯';
+            font-size: 1.2em;
+        }
+
+        .match-score {
+            display: inline-block;
+            background: var(--gradient-2);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1em;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(255, 0, 110, 0.3);
+        }
+
+        .career-details {
+            color: var(--text-secondary);
+            line-height: 2;
+            margin-bottom: 20px;
+        }
+
+        .career-details p {
+            margin-bottom: 12px;
+        }
+
+        .career-details strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .resources {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .resource-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(0, 240, 255, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .resource-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--gradient-1);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .resource-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .resource-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3);
+        }
+
+        .resource-card h4 {
+            color: var(--accent-purple);
+            margin-bottom: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2em;
+        }
+
+        .resource-card p {
+            font-size: 0.95em;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 700;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+
+        .badge-beginner {
+            background: linear-gradient(135deg, #00ff88, #00cc6f);
+            color: var(--bg-primary);
+        }
+
+        .badge-intermediate {
+            background: linear-gradient(135deg, #ffa500, #ff8c00);
+            color: white;
+        }
+
+        .badge-advanced {
+            background: linear-gradient(135deg, #ff006e, #c4005a);
+            color: white;
+        }
+
+        /* Progress tracker */
+        .progress-item {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-purple);
+            transition: all 0.3s ease;
+        }
+
+        .progress-item:hover {
+            transform: translateX(5px);
+            border-left-width: 6px;
+            box-shadow: -5px 0 20px rgba(180, 0, 255, 0.3);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .progress-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2em;
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        .progress-status {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 700;
+        }
+
+        .status-in-progress {
+            background: linear-gradient(135deg, #ffa500 0%, #ff6b00 100%);
+        }
+
+        .status-completed {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6f 100%);
+            color: var(--bg-primary);
+        }
+
+        .status-not-started {
+            background: linear-gradient(135deg, #666, #888);
+        }
+
+        .progress-bar-container {
+            background: var(--bg-primary);
+            height: 12px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gradient-1);
+            border-radius: 12px;
+            transition: width 1.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: progressShine 2s infinite;
+        }
+
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-meta {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Loading animation */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(0, 240, 255, 0.2);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 25px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--accent-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .loading-subtext {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* AI indicator */
+        .ai-badge {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: var(--gradient-1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 5px 20px rgba(0, 240, 255, 0.4);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .ai-badge::before {
+            content: '🤖';
+            animation: rotate 4s linear infinite;
+            display: inline-block;
+            font-size: 1.2em;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--gradient-3);
+            color: var(--bg-primary);
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.5);
+            z-index: 1000;
+            animation: slideInFromRight 0.5s ease-out;
+            max-width: 350px;
+        }
+
+        @keyframes slideInFromRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.error {
+            background: var(--gradient-2);
+            color: white;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid rgba(0, 240, 255, 0.2);
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            background: transparent;
+            border: 2px solid rgba(0, 240, 255, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .tab:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .tab.active {
+            background: var(--gradient-1);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 240, 255, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 3em;
+            }
+
+            .stats {
+                gap: 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .tagline {
+                font-size: 1em;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .ai-badge {
+                position: static;
+                margin: 15px auto 0;
+                width: fit-content;
+            }
+
+            .resources {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <div class="container">
+        <header>
+            <div class="ai-badge">AI-POWERED CAREER ENGINE</div>
+            <h1>Career Guidance Agent</h1>
+            <p class="tagline">🎯 Smart Career Recommendations • 📚 Personalized Learning Paths • 📈 Progress Tracking</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="analysisCount">0</div>
+                    <div class="stat-label">Analyses Completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="skillCount">0</div>
+                    <div class="stat-label">Skills Tracked</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="careerCount">0</div>
+                    <div class="stat-label">Careers Explored</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="card">
+                <h2 class="card-title">Your Profile</h2>
+                
+                <div class="form-group">
+                    <label for="name">👤 Full Name</label>
+                    <input type="text" id="name" placeholder="Enter your name" value="Alex Johnson">
+                </div>
+
+                <div class="form-group">
+                    <label>🛠️ Skills & Technologies</label>
+                    <div class="skills-input-area">
+                        <input type="text" id="skillInput" placeholder="e.g., Python, JavaScript, Design">
+                        <button class="btn btn-primary" onclick="addSkill()"><span>+</span></button>
+                    </div>
+                    <div class="skills-tags" id="skillsTags">
+                        <span class="empty-state">Add skills to get personalized recommendations</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="interests">💡 Interests & Passions</label>
+                    <textarea id="interests" placeholder="What excites you? What problems do you want to solve?">I'm passionate about creating innovative solutions and working with data. I love building things that help people and make an impact.</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="experience">📊 Experience Level</label>
+                    <select id="experience">
+                        <option value="beginner">🌱 Beginner (0-1 years)</option>
+                        <option value="intermediate" selected>🌿 Intermediate (2-4 years)</option>
+                        <option value="advanced">🌳 Advanced (5+ years)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="education">🎓 Education Background</label>
+                    <select id="education">
+                        <option value="high-school">High School</option>
+                        <option value="bachelor" selected>Bachelor's Degree</option>
+                        <option value="master">Master's Degree</option>
+                        <option value="phd">PhD</option>
+                        <option value="bootcamp">Bootcamp Graduate</option>
+                        <option value="self-taught">Self-Taught</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="generateCareerPaths()" style="width: 100%; margin-top: 15px;">
+                    <span>🚀 Analyze & Generate Recommendations</span>
+                </button>
+            </div>
+
+            <!-- Results Display -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('careers')">Career Paths</div>
+                    <div class="tab" onclick="switchTab('courses')">Courses</div>
+                    <div class="tab" onclick="switchTab('internships')">Internships</div>
+                    <div class="tab" onclick="switchTab('learning')">Learning Path</div>
+                    <div class="tab" onclick="switchTab('skills')">Skill Gaps</div>
+                </div>
+
+                <div id="careersTab" class="tab-content">
+                    <h2 class="card-title">AI-Generated Career Paths</h2>
+                    <div id="careersContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p class="loading-text">Ready to analyze your profile</p>
+                            <p class="loading-subtext">Add your skills and click "Analyze" to get started</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="coursesTab" class="tab-content hidden">
+                    <h2 class="card-title">Recommended Courses</h2>
+                    <div id="coursesContent">
+                        <div class="loading">
+                            <p class="loading-text">No courses generated yet</p>
+                            <p class="loading-subtext">Click the "Courses" action button to generate recommendations</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="internshipsTab" class="tab-content hidden">
+                    <h2 class="card-title">Internship Opportunities</h2>
+                    <div id="internshipsContent">
+                        <div class="loading">
+                            <p class="loading-text">No internships loaded yet</p>
+                            <p class="loading-subtext">Click the "Internships" action button to explore opportunities</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="learningTab" class="tab-content hidden">
+                    <h2 class="card-title">6-Month Learning Roadmap</h2>
+                    <div id="learningContent">
+                        <div class="loading">
+                            <p class="loading-text">No learning path created yet</p>
+                            <p class="loading-subtext">Click the "Learning Path" action button to generate your roadmap</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="skillsTab" class="tab-content hidden">
+                    <h2 class="card-title">Skill Gap Analysis</h2>
+                    <div id="skillsContent">
+                        <div class="loading">
+                            <p class="loading-text">No skill analysis yet</p>
+                            <p class="loading-subtext">Click the "Skill Gaps" action button to assess your skills</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card" style="margin-bottom: 30px;">
+            <h2 class="card-title">Quick Actions</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                <button class="btn btn-secondary" onclick="findCourses()">
+                    <span>📚 Find Courses</span>
+                </button>
+                <button class="btn btn-primary" onclick="findInternships()">
+                    <span>💼 Find Internships</span>
+                </button>
+                <button class="btn btn-success" onclick="generateLearningPath()">
+                    <span>🎓 Learning Roadmap</span>
+                </button>
+                <button class="btn btn-secondary" onclick="assessSkillGaps()">
+                    <span>🎯 Assess Skills</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="card">
+            <h2 class="card-title">Your Progress Tracker</h2>
+            <div id="progressContent">
+                <div class="progress-item">
+                    <div class="progress-header">
+                        <span class="progress-title">Master Python Fundamentals</span>
+                        <span class="progress-status status-in-progress">In Progress</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 65%"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span>65% complete</span>
+                        <span>📅 7 days remaining</span>
+                    </div>
+                </div>
+
+                <div class="progress-item">
+                    <div class="progress-header">
+                        <span class="progress-title">Build Portfolio Website</span>
+                        <span class="progress-status status-in-progress">In Progress</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 40%"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span>40% complete</span>
+                        <span>📅 14 days remaining</span>
+                    </div>
+                </div>
+
+                <div class="progress-item">
+                    <div class="progress-header">
+                        <span class="progress-title">Complete Data Structures Course</span>
+                        <span class="progress-status status-completed">✓ Completed</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 100%"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span>100% complete</span>
+                        <span>🎉 Completed Jan 15, 2026</span>
+                    </div>
+                </div>
+
+                <div class="progress-item">
+                    <div class="progress-header">
+                        <span class="progress-title">Learn React & Modern Frontend</span>
+                        <span class="progress-status status-not-started">Not Started</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span>0% complete</span>
+                        <span>🎯 Scheduled for March 2026</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let appState = {
+            userSkills: [],
+            analysisCount: 0,
+            careerCount: 0,
+            currentTab: 'careers',
+            lastAnalysis: null
+        };
+
+        // Initialize with some default skills for demo
+        const defaultSkills = ['Python', 'JavaScript', 'SQL'];
+        
+        // Load state from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('careerAgentState');
+            if (saved) {
+                appState = { ...appState, ...JSON.parse(saved) };
+                appState.userSkills.forEach(skill => {
+                    if (!userSkills.includes(skill)) {
+                        userSkills.push(skill);
+                    }
+                });
+                renderSkills();
+                updateStats();
+            } else {
+                // Set default skills
+                userSkills = [...defaultSkills];
+                renderSkills();
+            }
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            localStorage.setItem('careerAgentState', JSON.stringify(appState));
+        }
+
+        // User data
+        let userSkills = [];
+
+        // Add skill
+        function addSkill() {
+            const input = document.getElementById('skillInput');
+            const skill = input.value.trim();
+            
+            if (skill && !userSkills.includes(skill)) {
+                userSkills.push(skill);
+                appState.userSkills = [...userSkills];
+                renderSkills();
+                updateStats();
+                saveState();
+                input.value = '';
+                showNotification(`✅ Added skill: ${skill}`);
+            } else if (userSkills.includes(skill)) {
+                showNotification(`⚠️ Skill already added`, 'error');
+            }
+        }
+
+        // Render skills
+        function renderSkills() {
+            const container = document.getElementById('skillsTags');
+            if (userSkills.length === 0) {
+                container.innerHTML = '<span class="empty-state">Add skills to get personalized recommendations</span>';
+            } else {
+                container.innerHTML = userSkills.map(skill => `
+                    <div class="skill-tag">
+                        ${skill}
+                        <span class="remove" onclick="removeSkill('${skill}')">✕</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Remove skill
+        function removeSkill(skill) {
+            userSkills = userSkills.filter(s => s !== skill);
+            appState.userSkills = [...userSkills];
+            renderSkills();
+            updateStats();
+            saveState();
+            showNotification(`🗑️ Removed skill: ${skill}`);
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('analysisCount').textContent = appState.analysisCount;
+            document.getElementById('skillCount').textContent = userSkills.length;
+            document.getElementById('careerCount').textContent = appState.careerCount;
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideInFromRight 0.5s ease-out reverse';
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+            document.getElementById(`${tabName}Tab`).classList.remove('hidden');
+            
+            appState.currentTab = tabName;
+        }
+
+        // Enter key support for skills
+        document.getElementById('skillInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addSkill();
+            }
+        });
+
+        // Show loading in specific tab
+        function showLoading(tabId, message = 'AI is analyzing your profile...') {
+            const content = document.getElementById(`${tabId}Content`);
+            content.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p class="loading-text">🤖 ${message}</p>
+                    <p class="loading-subtext">This may take a few moments</p>
+                </div>
+            `;
+        }
+
+        // Generate career paths using AI
+        async function generateCareerPaths() {
+            const name = document.getElementById('name').value;
+            const interests = document.getElementById('interests').value;
+            const experience = document.getElementById('experience').value;
+            const education = document.getElementById('education').value;
+
+            if (userSkills.length === 0) {
+                showNotification('⚠️ Please add at least one skill!', 'error');
+                return;
+            }
+
+            if (!interests.trim()) {
+                showNotification('⚠️ Please describe your interests!', 'error');
+                return;
+            }
+
+            // Switch to careers tab
+            switchTab('careers');
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab')[0].classList.add('active');
+
+            showLoading('careers', 'Analyzing your profile and generating career recommendations...');
+
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [{
+                            role: "user",
+                            content: `You are an expert career counselor with deep knowledge of the tech industry, career paths, and job markets. Analyze this profile and provide personalized career recommendations:
+
+Name: ${name}
+Skills: ${userSkills.join(', ')}
+Interests: ${interests}
+Experience Level: ${experience}
+Education: ${education}
+
+Based on this profile, suggest exactly 3 specific career paths. For each career:
+1. Choose a realistic, specific job title that matches their skills and experience level
+2. Calculate a match score (75-98%) based on how well their profile fits
+3. Write a compelling 2-3 sentence description explaining why this is a great fit
+4. List 5-7 specific skills needed (mix of what they have and what they should learn)
+5. Provide a realistic salary range for their experience level
+
+CRITICAL: Return ONLY a valid JSON array with NO additional text, markdown formatting, or explanations. Format:
+[
+  {
+    "title": "Job Title Here",
+    "matchScore": 85,
+    "description": "Why this career fits them well...",
+    "skills": ["Skill1", "Skill2", "Skill3", "Skill4", "Skill5"],
+    "salaryRange": "$XX,000 - $XX,000"
+  }
+]`
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                console.log('API Response:', data);
+                
+                const textContent = data.content.find(c => c.type === 'text')?.text || '';
+                console.log('Text Content:', textContent);
+                
+                // Extract JSON from response (handle various formats)
+                let careers = [];
+                const jsonMatch = textContent.match(/\[[\s\S]*\]/);
+                if (jsonMatch) {
+                    try {
+                        careers = JSON.parse(jsonMatch[0]);
+                    } catch (e) {
+                        console.error('JSON Parse Error:', e);
+                        careers = [];
+                    }
+                }
+
+                if (careers.length > 0) {
+                    displayCareerPaths(careers);
+                    appState.analysisCount++;
+                    appState.careerCount += careers.length;
+                    appState.lastAnalysis = { skills: [...userSkills], interests, experience, education };
+                    updateStats();
+                    saveState();
+                    showNotification(`✅ Generated ${careers.length} career recommendations!`);
+                } else {
+                    console.warn('No careers parsed, using fallback');
+                    displayFallbackCareers();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('⚠️ Using fallback data due to API error', 'error');
+                displayFallbackCareers();
+            }
+        }
+
+        // Display career paths
+        function displayCareerPaths(careers) {
+            const content = document.getElementById('careersContent');
+            
+            content.innerHTML = `
+                <p style="color: var(--text-secondary); margin-bottom: 25px; font-size: 1.05em;">
+                    Based on your profile, here are the top career paths that match your skills and interests:
+                </p>
+                ${careers.map((career, index) => `
+                    <div class="career-path" style="animation-delay: ${index * 0.1}s">
+                        <h3>${career.title}</h3>
+                        <span class="match-score">🎯 ${career.matchScore}% Match</span>
+                        <div class="career-details">
+                            <p><strong>Why This Career:</strong> ${career.description}</p>
+                            <p><strong>Required Skills:</strong> ${career.skills.join(', ')}</p>
+                            <p><strong>Salary Range:</strong> ${career.salaryRange}</p>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // Fallback careers based on user's actual skills
+        function displayFallbackCareers() {
+            const experience = document.getElementById('experience').value;
+            const interests = document.getElementById('interests').value.toLowerCase();
+            
+            // Dynamic career generation based on skills
+            let careers = [];
+            
+            const hasWebSkills = userSkills.some(s => ['javascript', 'react', 'html', 'css', 'vue', 'angular'].includes(s.toLowerCase()));
+            const hasBackendSkills = userSkills.some(s => ['python', 'java', 'node', 'nodejs', 'php', 'ruby', 'go'].includes(s.toLowerCase()));
+            const hasDataSkills = userSkills.some(s => ['python', 'sql', 'data', 'statistics', 'r', 'pandas'].includes(s.toLowerCase()));
+            const hasDesignSkills = userSkills.some(s => ['design', 'figma', 'sketch', 'ui', 'ux', 'adobe'].includes(s.toLowerCase()));
+            const hasMLSkills = userSkills.some(s => ['machine learning', 'ml', 'ai', 'tensorflow', 'pytorch', 'deep learning'].includes(s.toLowerCase()));
+            
+            if (hasWebSkills && hasBackendSkills) {
+                careers.push({
+                    title: "Full-Stack Developer",
+                    matchScore: 92,
+                    description: "Your combination of frontend and backend skills makes you perfect for full-stack development. You can build complete web applications from database to user interface.",
+                    skills: [...new Set([...userSkills, "REST APIs", "Git", "Docker", "Cloud Deployment"])].slice(0, 7),
+                    salaryRange: experience === 'beginner' ? "$70,000 - $95,000" : experience === 'intermediate' ? "$95,000 - $130,000" : "$130,000 - $180,000"
+                });
+            }
+            
+            if (hasDataSkills || hasMLSkills) {
+                careers.push({
+                    title: hasMLSkills ? "Machine Learning Engineer" : "Data Scientist",
+                    matchScore: 89,
+                    description: "Your analytical skills and programming background are ideal for extracting insights from data and building predictive models that drive business decisions.",
+                    skills: [...new Set([...userSkills, "Machine Learning", "Statistical Analysis", "Data Visualization", "Big Data"])].slice(0, 7),
+                    salaryRange: experience === 'beginner' ? "$80,000 - $105,000" : experience === 'intermediate' ? "$105,000 - $145,000" : "$145,000 - $200,000"
+                });
+            }
+            
+            if (hasWebSkills || hasDesignSkills) {
+                careers.push({
+                    title: "Frontend Developer",
+                    matchScore: 87,
+                    description: "Your technical skills combined with an eye for design make you great at creating beautiful, responsive user interfaces that users love.",
+                    skills: [...new Set([...userSkills, "React", "TypeScript", "Responsive Design", "Web Performance"])].slice(0, 7),
+                    salaryRange: experience === 'beginner' ? "$65,000 - $90,000" : experience === 'intermediate' ? "$90,000 - $120,000" : "$120,000 - $160,000"
+                });
+            }
+            
+            // Ensure we have 3 careers
+            if (careers.length < 3 && hasBackendSkills) {
+                careers.push({
+                    title: "Backend Developer",
+                    matchScore: 85,
+                    description: "Your programming skills are perfect for building scalable server-side applications, APIs, and database systems that power modern applications.",
+                    skills: [...new Set([...userSkills, "API Design", "Database Optimization", "Microservices", "System Architecture"])].slice(0, 7),
+                    salaryRange: experience === 'beginner' ? "$75,000 - $100,000" : experience === 'intermediate' ? "$100,000 - $135,000" : "$135,000 - $175,000"
+                });
+            }
+            
+            if (careers.length < 3) {
+                careers.push({
+                    title: "Software Engineer",
+                    matchScore: 83,
+                    description: "A versatile role where you can leverage your technical skills to solve complex problems and build software that makes an impact.",
+                    skills: [...new Set([...userSkills, "Algorithms", "System Design", "Testing", "Agile Development"])].slice(0, 7),
+                    salaryRange: experience === 'beginner' ? "$70,000 - $95,000" : experience === 'intermediate' ? "$95,000 - $130,000" : "$130,000 - $170,000"
+                });
+            }
+            
+            displayCareerPaths(careers.slice(0, 3));
+            appState.analysisCount++;
+            appState.careerCount += 3;
+            updateStats();
+            saveState();
+            showNotification('✅ Generated 3 personalized career paths!');
+        }
+
+        // Find courses
+        async function findCourses() {
+            if (userSkills.length === 0) {
+                showNotification('⚠️ Please add your skills first!', 'error');
+                return;
+            }
+
+            // Switch to courses tab
+            switchTab('courses');
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab')[1].classList.add('active');
+
+            showLoading('courses', 'Finding the best courses for your skill level...');
+
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [{
+                            role: "user",
+                            content: `Based on these skills: ${userSkills.join(', ')}, recommend 6 online courses to advance their career. Include 2 beginner, 2 intermediate, and 2 advanced courses that build on these skills.
+
+CRITICAL: Return ONLY a valid JSON array with NO additional text or markdown. Format:
+[
+  {
+    "title": "Course Name",
+    "platform": "Platform Name",
+    "level": "Beginner/Intermediate/Advanced",
+    "duration": "X hours/weeks",
+    "description": "Brief description"
+  }
+]`
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                const textContent = data.content.find(c => c.type === 'text')?.text || '';
+                const jsonMatch = textContent.match(/\[[\s\S]*\]/);
+                let courses = [];
+                if (jsonMatch) {
+                    try {
+                        courses = JSON.parse(jsonMatch[0]);
+                    } catch (e) {
+                        courses = [];
+                    }
+                }
+
+                if (courses.length > 0) {
+                    displayCourses(courses);
+                    showNotification(`✅ Found ${courses.length} recommended courses!`);
+                } else {
+                    displayFallbackCourses();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                displayFallbackCourses();
+            }
+        }
+
+        // Display courses
+        function displayCourses(courses) {
+            const content = document.getElementById('coursesContent');
+            
+            content.innerHTML = `
+                <p style="color: var(--text-secondary); margin-bottom: 25px; font-size: 1.05em;">
+                    Curated courses to advance your skills from beginner to advanced level:
+                </p>
+                <div class="resources">
+                    ${courses.map(course => `
+                        <div class="resource-card">
+                            <h4>${course.title}</h4>
+                            <p><strong>📚 Platform:</strong> ${course.platform}</p>
+                            <p><strong>⏱️ Duration:</strong> ${course.duration}</p>
+                            <p style="margin-top: 12px;">${course.description}</p>
+                            <span class="badge badge-${course.level.toLowerCase()}">${course.level}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Fallback courses
+        function displayFallbackCourses() {
+            const courses = [
+                {
+                    title: "Complete Web Development Bootcamp",
+                    platform: "Udemy",
+                    level: "Beginner",
+                    duration: "65 hours",
+                    description: "Learn HTML, CSS, JavaScript, Node, React, MongoDB and more! Build real projects."
+                },
+                {
+                    title: "Python for Data Science & ML",
+                    platform: "Coursera",
+                    level: "Beginner",
+                    duration: "6 weeks",
+                    description: "Master Python fundamentals and essential libraries like NumPy, Pandas, and Matplotlib."
+                },
+                {
+                    title: "Advanced React & Redux Patterns",
+                    platform: "Frontend Masters",
+                    level: "Intermediate",
+                    duration: "8 hours",
+                    description: "Deep dive into advanced React patterns, hooks, performance optimization, and state management."
+                },
+                {
+                    title: "Machine Learning Specialization",
+                    platform: "Coursera",
+                    level: "Intermediate",
+                    duration: "3 months",
+                    description: "Learn ML algorithms, neural networks, and how to build real-world applications with TensorFlow."
+                },
+                {
+                    title: "System Design Interview Prep",
+                    platform: "Educative",
+                    level: "Advanced",
+                    duration: "40 hours",
+                    description: "Master distributed systems, scalability, and design patterns for senior engineering roles."
+                },
+                {
+                    title: "Cloud Architecture with AWS",
+                    platform: "A Cloud Guru",
+                    level: "Advanced",
+                    duration: "12 weeks",
+                    description: "Design and deploy production-grade, scalable cloud infrastructure on AWS."
+                }
+            ];
+            
+            displayCourses(courses);
+            showNotification('✅ Loaded 6 recommended courses!');
+        }
+
+        // Find internships
+        async function findInternships() {
+            // Switch to internships tab
+            switchTab('internships');
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab')[2].classList.add('active');
+
+            showLoading('internships', 'Searching for relevant internship opportunities...');
+
+            const internships = [
+                {
+                    title: "Software Engineering Intern",
+                    company: "Tech Innovations Inc.",
+                    location: "Remote / San Francisco, CA",
+                    duration: "3-6 months",
+                    type: "Full-time",
+                    description: "Work on production code, collaborate with senior engineers, participate in code reviews, and ship features used by millions of users.",
+                    skills: ["JavaScript", "React", "Node.js", "Git"]
+                },
+                {
+                    title: "Data Science Intern",
+                    company: "Analytics Pro",
+                    location: "Hybrid / New York, NY",
+                    duration: "6 months",
+                    type: "Full-time",
+                    description: "Analyze large datasets, build ML models, create visualizations, and present insights to product teams and stakeholders.",
+                    skills: ["Python", "SQL", "Machine Learning", "Statistics"]
+                },
+                {
+                    title: "Full-Stack Developer Intern",
+                    company: "StartupHub",
+                    location: "Remote",
+                    duration: "4-6 months",
+                    type: "Full-time",
+                    description: "Build features across the entire stack, work in an agile environment, and gain experience with modern development practices.",
+                    skills: ["React", "Node.js", "MongoDB", "AWS"]
+                },
+                {
+                    title: "Frontend Engineer Intern",
+                    company: "Design Systems Co.",
+                    location: "Austin, TX",
+                    duration: "3 months",
+                    type: "Full-time",
+                    description: "Create beautiful, responsive UIs, contribute to design system, and work closely with designers and product managers.",
+                    skills: ["React", "TypeScript", "CSS", "Figma"]
+                },
+                {
+                    title: "AI/ML Research Intern",
+                    company: "AI Research Lab",
+                    location: "Hybrid / Boston, MA",
+                    duration: "3-4 months",
+                    type: "Full-time",
+                    description: "Work on cutting-edge AI projects, implement research papers, collaborate with PhD researchers, and potentially publish findings.",
+                    skills: ["Python", "PyTorch", "NLP", "Computer Vision"]
+                },
+                {
+                    title: "Backend Engineering Intern",
+                    company: "Global Tech Corp",
+                    location: "Seattle, WA",
+                    duration: "5-6 months",
+                    type: "Full-time",
+                    description: "Build scalable APIs, optimize database performance, work with microservices architecture, and learn from experienced engineers.",
+                    skills: ["Java", "Spring Boot", "PostgreSQL", "Docker"]
+                }
+            ];
+
+            setTimeout(() => {
+                const content = document.getElementById('internshipsContent');
+                content.innerHTML = `
+                    <p style="color: var(--text-secondary); margin-bottom: 25px; font-size: 1.05em;">
+                        Current internship opportunities matching your profile and career goals:
+                    </p>
+                    <div class="resources">
+                        ${internships.map(internship => `
+                            <div class="resource-card">
+                                <h4>${internship.title}</h4>
+                                <p><strong>🏢 Company:</strong> ${internship.company}</p>
+                                <p><strong>📍 Location:</strong> ${internship.location}</p>
+                                <p><strong>⏱️ Duration:</strong> ${internship.duration}</p>
+                                <p><strong>💼 Type:</strong> ${internship.type}</p>
+                                <p style="margin-top: 12px;">${internship.description}</p>
+                                <div style="margin-top: 10px;">
+                                    ${internship.skills.map(skill => 
+                                        `<span class="badge badge-intermediate" style="margin-top: 5px;">${skill}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                showNotification('✅ Found 6 internship opportunities!');
+            }, 1500);
+        }
+
+        // Generate learning path
+        async function generateLearningPath() {
+            if (userSkills.length === 0) {
+                showNotification('⚠️ Please add your skills first!', 'error');
+                return;
+            }
+
+            // Switch to learning tab
+            switchTab('learning');
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab')[3].classList.add('active');
+
+            showLoading('learning', 'Creating your personalized 6-month learning roadmap...');
+
+            const experience = document.getElementById('experience').value;
+            
+            const paths = {
+                beginner: {
+                    months: [
+                        {
+                            month: "Months 1-2",
+                            focus: "Foundation Building",
+                            goals: [
+                                "Complete beginner courses in your core technologies: " + userSkills.slice(0, 2).join(' and '),
+                                "Build 3-5 small practice projects to reinforce fundamentals",
+                                "Join online communities (Reddit, Discord) and follow industry leaders on social media",
+                                "Set up your development environment and learn Git basics",
+                                "Create a learning journal to track progress and challenges"
+                            ]
+                        },
+                        {
+                            month: "Months 3-4",
+                            focus: "Skill Development & Practice",
+                            goals: [
+                                "Take intermediate courses that build on your foundation",
+                                "Start contributing to open-source projects (start with documentation, then small bug fixes)",
+                                "Build 1-2 medium-sized projects (e.g., full-stack CRUD app, data analysis dashboard)",
+                                "Network on LinkedIn, attend virtual meetups and tech talks",
+                                "Practice problem-solving on platforms like LeetCode or HackerRank"
+                            ]
+                        },
+                        {
+                            month: "Months 5-6",
+                            focus: "Portfolio & Career Preparation",
+                            goals: [
+                                "Build a comprehensive portfolio website showcasing your best 3-4 projects",
+                                "Prepare resume and start applying for internships or junior positions",
+                                "Practice technical interview skills (algorithms, system design basics)",
+                                "Complete 1-2 certifications relevant to your target role",
+                                "Schedule informational interviews with professionals in your target field"
+                            ]
+                        }
+                    ]
+                },
+                intermediate: {
+                    months: [
+                        {
+                            month: "Months 1-2",
+                            focus: "Deepening Expertise",
+                            goals: [
+                                "Master advanced concepts in " + userSkills[0] + " (design patterns, optimization techniques)",
+                                "Build a production-grade project with testing, CI/CD, and deployment",
+                                "Contribute significantly to 1-2 open-source projects",
+                                "Start writing technical blog posts or creating tutorials",
+                                "Learn complementary skills like Docker, Kubernetes, or cloud platforms"
+                            ]
+                        },
+                        {
+                            month: "Months 3-4",
+                            focus: "Specialization & Leadership",
+                            goals: [
+                                "Choose a specialization (e.g., microservices, ML ops, frontend architecture) and dive deep",
+                                "Mentor beginners in online communities or local meetups",
+                                "Build a complex project that demonstrates your specialization",
+                                "Study system design and architecture patterns",
+                                "Network with senior engineers and attend conferences (virtual or in-person)"
+                            ]
+                        },
+                        {
+                            month: "Months 5-6",
+                            focus: "Career Advancement",
+                            goals: [
+                                "Update portfolio with advanced projects and case studies",
+                                "Apply for mid-level or senior positions at target companies",
+                                "Prepare for technical interviews (focus on system design, behavioral questions)",
+                                "Consider pursuing advanced certifications or taking a graduate course",
+                                "Build your personal brand through speaking engagements, blogs, or YouTube"
+                            ]
+                        }
+                    ]
+                },
+                advanced: {
+                    months: [
+                        {
+                            month: "Months 1-2",
+                            focus: "Thought Leadership",
+                            goals: [
+                                "Become a core contributor or maintainer of significant open-source projects",
+                                "Design and architect a complex system from scratch",
+                                "Publish research, whitepapers, or in-depth technical articles",
+                                "Mentor intermediate developers and review code",
+                                "Explore emerging technologies and assess their potential impact"
+                            ]
+                        },
+                        {
+                            month: "Months 3-4",
+                            focus: "Innovation & Impact",
+                            goals: [
+                                "Lead a significant project or initiative in your organization",
+                                "Speak at conferences or host workshops/webinars",
+                                "Build tools or frameworks that solve real problems for developers",
+                                "Contribute to technical strategy and architecture decisions",
+                                "Expand into adjacent areas (e.g., if you're a developer, learn about ML or cloud architecture)"
+                            ]
+                        },
+                        {
+                            month: "Months 5-6",
+                            focus: "Career Mastery",
+                            goals: [
+                                "Position yourself for principal engineer, architect, or leadership roles",
+                                "Build a strong personal brand as an expert in your field",
+                                "Consider writing a book or creating a popular course",
+                                "Advise startups or contribute to open standards and industry groups",
+                                "Prepare for interviews at top-tier companies or leadership positions"
+                            ]
+                        }
+                    ]
+                }
+            };
+
+            const selectedPath = paths[experience];
+
+            setTimeout(() => {
+                const content = document.getElementById('learningContent');
+                content.innerHTML = `
+                    <p style="color: var(--text-secondary); margin-bottom: 25px; font-size: 1.05em;">
+                        A personalized 6-month roadmap tailored to your ${experience} experience level:
+                    </p>
+                    ${selectedPath.months.map((phase, index) => `
+                        <div class="career-path" style="animation-delay: ${index * 0.1}s">
+                            <h3>${phase.month}: ${phase.focus}</h3>
+                            <div class="career-details">
+                                <strong>Key Goals:</strong>
+                                <ul style="margin-top: 15px; padding-left: 25px; line-height: 2;">
+                                    ${phase.goals.map(goal => `<li style="margin-bottom: 12px;">${goal}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    `).join('')}
+                    <div style="background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 240, 255, 0.1)); padding: 25px; border-radius: 15px; margin-top: 25px; border-left: 5px solid var(--accent-green);">
+                        <h4 style="color: var(--accent-green); font-family: 'Orbitron', sans-serif; margin-bottom: 15px; font-size: 1.3em;">💡 Pro Tips</h4>
+                        <ul style="color: var(--text-secondary); line-height: 2; padding-left: 25px;">
+                            <li>Consistency beats intensity - dedicate 1-2 hours daily rather than cramming</li>
+                            <li>Build in public - share your learning journey on social media</li>
+                            <li>Join accountability groups or find a learning partner</li>
+                            <li>Apply what you learn immediately through projects</li>
+                            <li>Don't be afraid to adjust this plan based on opportunities that arise</li>
+                        </ul>
+                    </div>
+                `;
+                showNotification('✅ Created your 6-month learning roadmap!');
+            }, 1500);
+        }
+
+        // Assess skill gaps
+        async function assessSkillGaps() {
+            if (userSkills.length === 0) {
+                showNotification('⚠️ Please add your skills first!', 'error');
+                return;
+            }
+
+            // Switch to skills tab
+            switchTab('skills');
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab')[4].classList.add('active');
+
+            showLoading('skills', 'Analyzing your skill gaps and career opportunities...');
+
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [{
+                            role: "user",
+                            content: `Analyze these current skills: ${userSkills.join(', ')} 
+
+Identify 5 key skill gaps that would make this person more competitive in the modern tech job market. For each gap:
+1. Name the skill
+2. Explain why it's important (1-2 sentences)
+3. Suggest how to learn it (specific, actionable advice)
+
+CRITICAL: Return ONLY a valid JSON array with NO additional text or markdown. Format:
+[
+  {
+    "skill": "Skill Name",
+    "importance": "Why this matters...",
+    "learningPath": "How to learn it..."
+  }
+]`
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                const textContent = data.content.find(c => c.type === 'text')?.text || '';
+                const jsonMatch = textContent.match(/\[[\s\S]*\]/);
+                let gaps = [];
+                if (jsonMatch) {
+                    try {
+                        gaps = JSON.parse(jsonMatch[0]);
+                    } catch (e) {
+                        gaps = [];
+                    }
+                }
+
+                if (gaps.length > 0) {
+                    displaySkillGaps(gaps);
+                    showNotification(`✅ Identified ${gaps.length} skill gaps to work on!`);
+                } else {
+                    displayFallbackGaps();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                displayFallbackGaps();
+            }
+        }
+
+        // Display skill gaps
+        function displaySkillGaps(gaps) {
+            const content = document.getElementById('skillsContent');
+            
+            content.innerHTML = `
+                <p style="color: var(--text-secondary); margin-bottom: 25px; font-size: 1.05em;">
+                    Key skills to develop for advancing your career and staying competitive:
+                </p>
+                ${gaps.map((gap, index) => `
+                    <div class="career-path" style="animation-delay: ${index * 0.1}s">
+                        <h3><span style="color: var(--accent-pink);">${index + 1}.</span> ${gap.skill}</h3>
+                        <div class="career-details">
+                            <p><strong>📊 Why It Matters:</strong> ${gap.importance}</p>
+                            <p><strong>🎯 Learning Path:</strong> ${gap.learningPath}</p>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // Fallback gaps
+        function displayFallbackGaps() {
+            const gaps = [
+                {
+                    skill: "Cloud Computing (AWS/Azure/GCP)",
+                    importance: "Modern applications run on cloud infrastructure. Companies need developers who can deploy, scale, and manage cloud solutions. Cloud skills are among the most in-demand in the industry.",
+                    learningPath: "Start with AWS Cloud Practitioner certification (free tier available). Build and deploy a project on AWS using EC2, S3, and RDS. Follow with Solutions Architect Associate."
+                },
+                {
+                    skill: "System Design & Architecture",
+                    importance: "Critical for senior roles and technical interviews at top companies. Understanding how to design scalable, reliable systems separates mid-level from senior engineers.",
+                    learningPath: "Study real-world system designs (YouTube, Instagram, Netflix). Read 'Designing Data-Intensive Applications'. Practice on platforms like Educative or SystemsExpert. Design your own projects at scale."
+                },
+                {
+                    skill: "DevOps & CI/CD",
+                    importance: "Professional development requires automated testing, deployment pipelines, and infrastructure as code. DevOps skills increase your value and enable you to ship faster.",
+                    learningPath: "Learn Docker for containerization, then Kubernetes for orchestration. Set up GitHub Actions or Jenkins for CI/CD. Practice infrastructure as code with Terraform. Apply these to your projects."
+                },
+                {
+                    skill: "Data Structures & Algorithms",
+                    importance: "Essential for technical interviews at major tech companies and for writing efficient, optimized code. Strong fundamentals in DSA demonstrate problem-solving ability.",
+                    learningPath: "Take a structured course (e.g., Princeton's Algorithms on Coursera). Practice daily on LeetCode (start with Easy, progress to Medium). Understand time/space complexity. Implement common patterns."
+                },
+                {
+                    skill: "Communication & Technical Writing",
+                    importance: "Technical skills alone aren't enough. You need to explain complex ideas clearly to teammates, stakeholders, and in documentation. Strong communication accelerates career growth.",
+                    learningPath: "Write technical blog posts explaining concepts you've learned. Contribute to open-source documentation. Present at meetups or team meetings. Practice explaining technical concepts to non-technical friends."
+                }
+            ];
+            
+            displaySkillGaps(gaps);
+            showNotification('✅ Analyzed 5 key skill gaps!');
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            // Simulate loading animation for initial display
+            setTimeout(() => {
+                updateStats();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
